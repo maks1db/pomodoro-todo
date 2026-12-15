@@ -8,6 +8,12 @@ import { createServer } from 'vite';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.POMODORO_PORT) || 5173;
 
+const clickableLink = (url) => {
+  if (!process.stdout.isTTY || process.env.TERM === 'dumb') return url;
+  const escape = String.fromCharCode(27);
+  return `${escape}]8;;${url}${escape}\\${url}${escape}]8;;${escape}\\`;
+};
+
 const openBrowser = (url) => {
   const command =
     process.platform === 'darwin'
@@ -35,11 +41,13 @@ try {
   });
 
   await server.listen();
-  server.printUrls();
 
   const url = server.resolvedUrls?.local[0];
-  if (url && process.env.POMODORO_NO_OPEN !== '1') openBrowser(url);
-  console.log('\nДля остановки нажмите Ctrl+C.');
+  if (!url) throw new Error('Не удалось определить адрес приложения');
+
+  console.log(`\nОткрыть приложение: ${clickableLink(url)}`);
+  if (process.env.POMODORO_NO_OPEN !== '1') openBrowser(url);
+  console.log('Для остановки нажмите Ctrl+C.\n');
 
   let isStopping = false;
   const stop = async () => {
