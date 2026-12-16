@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react';
 
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+
 import { usePomodoro } from '../model/usePomodoro';
 import type { TimerSettings } from '../model/usePomodoro';
 
@@ -25,6 +27,7 @@ const PRESETS: { name: string; settings: TimerSettings }[] = [
 export function PomodoroPanel() {
   const timer = usePomodoro();
   const [showSettings, setShowSettings] = useState(false);
+  const [showResetConfirmation, setShowResetConfirmation] = useState(false);
   const [settings, setSettings] = useState(timer.settings);
 
   const minutes = Math.floor(timer.remaining / 60);
@@ -132,8 +135,9 @@ export function PomodoroPanel() {
           <button
             className="timer-controls__secondary"
             type="button"
-            onClick={timer.reset}
-            aria-label="Сбросить таймер"
+            onClick={() => setShowResetConfirmation(true)}
+            aria-label="Начать Pomodoro сначала"
+            title="Начать Pomodoro сначала"
           >
             <RotateCcw size={19} />
           </button>
@@ -301,6 +305,19 @@ export function PomodoroPanel() {
           </div>
         )}
       </aside>
+
+      {showResetConfirmation && (
+        <ConfirmDialog
+          title="Начать Pomodoro сначала?"
+          description="Текущий таймер остановится и вернётся к началу фокус-сессии, а счётчик завершённых сессий обнулится."
+          confirmLabel="Начать сначала"
+          onClose={() => setShowResetConfirmation(false)}
+          onConfirm={() => {
+            timer.reset();
+            setShowResetConfirmation(false);
+          }}
+        />
+      )}
 
       {timer.toast && (
         <div className="toast" role="status">

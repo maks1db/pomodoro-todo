@@ -190,10 +190,12 @@ export const usePomodoro = () => {
   const reset = () => {
     setTimer((current) => ({
       ...current,
+      mode: 'focus',
       status: 'idle',
-      remaining: getDuration(current.mode, current.settings),
-      duration: getDuration(current.mode, current.settings),
+      remaining: getDuration('focus', current.settings),
+      duration: getDuration('focus', current.settings),
       endTime: null,
+      completedSessions: 0,
     }));
   };
 
